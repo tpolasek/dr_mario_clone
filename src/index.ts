@@ -28,10 +28,22 @@ type Color = 'red' | 'yellow' | 'blue' | null;
 type Cell = { color: Color; isVirus: boolean };
 type Capsule = {
   halves: [Color, Color];
-  orientation: 'horizontal' | 'vertical';
+  rotationState: number;
   x: number;
   y: number;
 };
+
+function getOrientation(rotationState: number): 'horizontal' | 'vertical' {
+  return rotationState % 2 === 0 ? 'horizontal' : 'vertical';
+}
+
+function getHalvesForRotation(halves: [Color, Color], rotationState: number): [Color, Color] {
+  const state = rotationState % 4;
+  if (state === 0 || state === 2) {
+    return state === 0 ? halves : [halves[1], halves[0]];
+  }
+  return halves;
+}
 
 class Bloxy {
   canvas: HTMLCanvasElement;
@@ -109,7 +121,7 @@ class Bloxy {
     
     this.currentCapsule = {
       halves: [h1, h2],
-      orientation: 'horizontal',
+      rotationState: 0,
       x: Math.floor(GRID_WIDTH / 2) - 1,
       y: -1
     };
@@ -177,7 +189,8 @@ class Bloxy {
     const newX = this.currentCapsule.x + dx;
     const newY = this.currentCapsule.y + dy;
     
-    const blocks = this.getCapsuleBlocks(newX, newY, this.currentCapsule.orientation);
+    const orientation = getOrientation(this.currentCapsule.rotationState);
+    const blocks = this.getCapsuleBlocks(newX, newY, orientation);
     
     for (const { x, y } of blocks) {
       if (x < 0 || x >= GRID_WIDTH) return false;
@@ -198,16 +211,17 @@ class Bloxy {
   rotate(): void {
     if (!this.currentCapsule) return;
     
-    const newOrientation = this.currentCapsule.orientation === 'horizontal' ? 'vertical' : 'horizontal';
+    const newRotationState = (this.currentCapsule.rotationState + 1) % 4;
+    const newOrientation = getOrientation(newRotationState);
     
     if (this.canRotate(newOrientation)) {
-      this.currentCapsule.orientation = newOrientation;
+      this.currentCapsule.rotationState = newRotationState;
     } else if (this.currentCapsule.x > 0 && this.canRotate(newOrientation, -1, 0)) {
       this.currentCapsule.x--;
-      this.currentCapsule.orientation = newOrientation;
+      this.currentCapsule.rotationState = newRotationState;
     } else if (this.currentCapsule.x < GRID_WIDTH - 2 && this.canRotate(newOrientation, 1, 0)) {
       this.currentCapsule.x++;
-      this.currentCapsule.orientation = newOrientation;
+      this.currentCapsule.rotationState = newRotationState;
     }
   }
 
@@ -235,17 +249,20 @@ class Bloxy {
   lockCapsule(): void {
     if (!this.currentCapsule) return;
     
+    const orientation = getOrientation(this.currentCapsule.rotationState);
+    const effectiveHalves = getHalvesForRotation(this.currentCapsule.halves, this.currentCapsule.rotationState);
+    
     const blocks = this.getCapsuleBlocks(
       this.currentCapsule.x,
       this.currentCapsule.y,
-      this.currentCapsule.orientation
+      orientation
     );
     
     for (let i = 0; i < blocks.length; i++) {
       const { x, y } = blocks[i];
       if (y >= 0 && y < GRID_HEIGHT && x >= 0 && x < GRID_WIDTH) {
         this.grid[y][x] = {
-          color: this.currentCapsule.halves[i],
+          color: effectiveHalves[i],
           isVirus: false
         };
       }
@@ -515,10 +532,13 @@ class Bloxy {
     const offsetX = 20;
     const offsetY = 50;
     
+    const orientation = getOrientation(this.currentCapsule.rotationState);
+    const effectiveHalves = getHalvesForRotation(this.currentCapsule.halves, this.currentCapsule.rotationState);
+    
     const blocks = this.getCapsuleBlocks(
       this.currentCapsule.x,
       this.currentCapsule.y,
-      this.currentCapsule.orientation
+      orientation
     );
     
     for (let i = 0; i < blocks.length; i++) {
@@ -527,7 +547,7 @@ class Bloxy {
         this.drawBlock(
           offsetX + x * BLOCK_SIZE,
           offsetY + y * BLOCK_SIZE,
-          this.currentCapsule.halves[i]!,
+          effectiveHalves[i]!,
           false
         );
       }
