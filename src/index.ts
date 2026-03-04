@@ -364,18 +364,19 @@ class Bloxy {
   }
 
   applyGravityTick(): boolean {
+    let moved = false;
     for (let x = 0; x < GRID_WIDTH; x++) {
-      for (let y = 0; y < GRID_HEIGHT - 1; y++) {
+      for (let y = GRID_HEIGHT - 2; y >= 0; y--) {
         if (this.grid[y][x].color !== null && !this.grid[y][x].isVirus) {
           if (this.grid[y + 1][x].color === null) {
             this.grid[y + 1][x] = this.grid[y][x];
             this.grid[y][x] = { color: null, isVirus: false };
-            return true;
+            moved = true;
           }
         }
       }
     }
-    return false;
+    return moved;
   }
 
   applyGravityStep(): void {
