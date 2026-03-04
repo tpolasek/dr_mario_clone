@@ -58,6 +58,8 @@ class Bloxy {
   lastTime: number;
   fallTimer: number;
   animating: boolean;
+  gravityPhase: boolean;
+  gravityTimer: number;
 
   constructor() {
     this.canvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
@@ -74,6 +76,8 @@ class Bloxy {
     this.lastTime = 0;
     this.fallTimer = 0;
     this.animating = false;
+    this.gravityPhase = false;
+    this.gravityTimer = 0;
     
     this.initGrid();
     this.spawnViruses();
@@ -133,7 +137,7 @@ class Bloxy {
 
   setupControls(): void {
     document.addEventListener('keydown', (e) => {
-      if (this.gameOver || this.animating) return;
+      if (this.gameOver || this.animating || this.gravityPhase) return;
       
       switch (e.key) {
         case 'ArrowLeft':
@@ -274,28 +278,29 @@ class Bloxy {
 
   processMatches(): void {
     let matchesFound = true;
+    let clearedAnyMatches = false;
     
     while (matchesFound) {
       const matches = this.findMatches();
       
       if (matches.length > 0) {
+        clearedAnyMatches = true;
         this.chainCount++;
         this.clearMatches(matches);
-        this.applyGravity();
         matchesFound = true;
       } else {
         matchesFound = false;
       }
     }
     
-    if (this.chainCount > 0) {
+    if (clearedAnyMatches) {
       this.updateScore();
-    }
-    
-    this.checkWin();
-    
-    if (!this.gameOver) {
-      this.spawnCapsule();
+      this.applyGravityStep();
+    } else {
+      this.checkWin();
+      if (!this.gameOver) {
+        this.spawnCapsule();
+      }
     }
   }
 
@@ -358,19 +363,34 @@ class Bloxy {
     }
   }
 
-  applyGravity(): void {
+  applyGravityTick(): boolean {
+    let moved = false;
     for (let x = 0; x < GRID_WIDTH; x++) {
-      let writeY = GRID_HEIGHT - 1;
-      for (let y = GRID_HEIGHT - 1; y >= 0; y--) {
-        if (this.grid[y][x].isVirus) {
-          writeY = y - 1;
-        } else if (this.grid[y][x].color !== null) {
-          this.grid[writeY][x] = this.grid[y][x];
-          if (writeY !== y) {
+      for (let y = 0; y < GRID_HEIGHT - 1; y++) {
+        if (this.grid[y][x].color !== null && !this.grid[y][x].isVirus) {
+          if (this.grid[y + 1][x].color === null) {
+            this.grid[y + 1][x] = this.grid[y][x];
             this.grid[y][x] = { color: null, isVirus: false };
+            moved = true;
           }
-          writeY--;
         }
+      }
+    }
+    return moved;
+  }
+
+  applyGravityStep(): void {
+    this.gravityPhase = true;
+    
+    const didMove = this.applyGravityTick();
+    
+    if (didMove) {
+      this.gravityTimer = 0;
+    } else {
+      this.gravityPhase = false;
+      this.checkWin();
+      if (!this.gameOver) {
+        this.spawnCapsule();
       }
     }
   }
@@ -413,7 +433,15 @@ class Bloxy {
     const deltaTime = timestamp - this.lastTime;
     this.lastTime = timestamp;
     
-    if (!this.animating && !this.gameOver && this.currentCapsule) {
+    if (this.gravityPhase) {
+      this.gravityTimer += deltaTime;
+      const fallInterval = Math.max(100, 1000 - this.speed * 40);
+      
+      if (this.gravityTimer >= fallInterval) {
+        this.applyGravityStep();
+        this.gravityTimer = 0;
+      }
+    } else if (!this.animating && !this.gameOver && this.currentCapsule) {
       this.fallTimer += deltaTime;
       const fallInterval = Math.max(100, 1000 - this.speed * 40);
       
