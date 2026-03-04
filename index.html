@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLOXY</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      background-color: #0a0a14;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Courier New', monospace;
+    }
+    
+    .game-container {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    
+    #gameCanvas {
+      border: 4px solid #e94560;
+      border-radius: 4px;
+    }
+    
+    .menu {
+      background: #16213e;
+      border: 4px solid #e94560;
+      border-radius: 4px;
+      padding: 20px;
+      min-width: 200px;
+    }
+    
+    h1 {
+      color: #e94560;
+      font-size: 28px;
+      text-align: center;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 0 #000;
+    }
+    
+    .menu-section {
+      margin-bottom: 20px;
+    }
+    
+    .menu-section h2 {
+      color: #3498db;
+      font-size: 14px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 4px;
+    }
+    
+    .menu-section p {
+      color: #ecf0f1;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    
+    button {
+      background: #e94560;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+    
+    button:hover {
+      background: #c0392b;
+    }
+    
+    .color-legend {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .color-item {
+      text-align: center;
+    }
+    
+    .color-box {
+      width: 30px;
+      height: 30px;
+      border: 2px solid;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+    
+    .color-box.red { border-color: #e94560; background: #c0392b; }
+    .color-box.yellow { border-color: #f39c12; background: #f1c40f; }
+    .color-box.blue { border-color: #3498db; background: #2980b9; }
+    
+    .color-item span {
+      color: #ecf0f1;
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <canvas id="gameCanvas"></canvas>
+    
+    <div class="menu">
+      <h1>BLOXY</h1>
+      
+      <div class="menu-section">
+        <h2>HOW TO PLAY</h2>
+        <p>Drop colored capsules into the bottle to match with viruses of the same color.</p>
+        <p style="margin-top: 8px;">Match 4+ blocks of the same color in a row or column to eliminate them!</p>
+      </div>
+      
+      <div class="menu-section">
+        <h2>CONTROLS</h2>
+        <p>← → Move Left/Right</p>
+        <p>↑ Rotate</p>
+        <p>↓ Soft Drop</p>
+        <p>SPACE Hard Drop</p>
+      </div>
+      
+      <div class="menu-section">
+        <h2>COLORS</h2>
+        <div class="color-legend">
+          <div class="color-item">
+            <div class="color-box red"></div>
+            <span>RED</span>
+          </div>
+          <div class="color-item">
+            <div class="color-box yellow"></div>
+            <span>YELLOW</span>
+          </div>
+          <div class="color-item">
+            <div class="color-box blue"></div>
+            <span>BLUE</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="menu-section">
+        <h2>SCORE</h2>
+        <p>Clear viruses to win!</p>
+        <p>Chain reactions multiply your score!</p>
+      </div>
+      
+      <button id="resetBtn">RESET GAME</button>
+    </div>
+  </div>
+  
+  <script src="dist/bundle.js"></script>
+</body>
+</html>

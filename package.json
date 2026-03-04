@@ -1,0 +1,15 @@
+{
+  "name": "bloxy",
+  "version": "1.0.0",
+  "description": "A retro falling-block puzzle game",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc && npx esbuild dist/index.js --bundle --outfile=dist/bundle.js --target=es2015",
+    "dev": "npx esbuild dist/index.js --bundle --outfile=dist/bundle.js --target=es2015 --watch",
+    "start": "npx serve ."
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "esbuild": "^0.19.0"
+  }
+}
