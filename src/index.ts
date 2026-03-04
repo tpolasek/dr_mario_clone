@@ -294,7 +294,6 @@ class Bloxy {
     }
     
     if (clearedAnyMatches) {
-      this.updateScore();
       this.applyGravityStep();
     } else {
       this.checkWin();
@@ -388,6 +387,19 @@ class Bloxy {
       this.gravityTimer = 0;
     } else {
       this.gravityPhase = false;
+      this.processChainReaction();
+    }
+  }
+
+  processChainReaction(): void {
+    const matches = this.findMatches();
+    
+    if (matches.length > 0) {
+      this.chainCount++;
+      this.clearMatches(matches);
+      this.applyGravityStep();
+    } else {
+      this.updateScore();
       this.checkWin();
       if (!this.gameOver) {
         this.spawnCapsule();
