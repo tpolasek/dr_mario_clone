@@ -362,7 +362,9 @@ class Bloxy {
     for (let x = 0; x < GRID_WIDTH; x++) {
       let writeY = GRID_HEIGHT - 1;
       for (let y = GRID_HEIGHT - 1; y >= 0; y--) {
-        if (this.grid[y][x].color !== null) {
+        if (this.grid[y][x].isVirus) {
+          writeY = y - 1;
+        } else if (this.grid[y][x].color !== null) {
           this.grid[writeY][x] = this.grid[y][x];
           if (writeY !== y) {
             this.grid[y][x] = { color: null, isVirus: false };
